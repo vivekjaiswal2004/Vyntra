@@ -1,0 +1,165 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Personalized Jobs</title>
+         <link rel="icon" href="https://media.licdn.com/dms/image/v2/D5612AQEAMBzJKFLPtA/article-cover_image-shrink_423_752/B56ZcW1d9zHwAY-/0/1748434806472?e=2147483647&v=beta&t=J1ZJAk7Y5EfynQD4qd-kRopmrrQos_qBvG0JPsREaXM">
+    <style>
+    body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background-color: #f4f6f9;
+    color: #333;
+}
+
+header {
+    background: linear-gradient(90deg, #6a11cb, #2575fc);
+    color: white;
+    padding: 15px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+}
+
+header h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin-left: 20px;
+    font-weight: bold;
+    transition: all 0.3s ease;
+}
+
+nav a:hover {
+    color: #ffe66d;
+    text-shadow: 0 0 5px #ffe66d;
+}
+
+.container, .job-container {
+    max-width: 900px;
+    margin: 30px auto;
+    padding: 0 20px;
+}
+
+.job-card {
+    background-color: white;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.08);
+    border-left: 6px solid #6a11cb;
+    transition: all 0.3s ease;
+}
+
+.job-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 15px rgba(0,0,0,0.15);
+    border-left: 6px solid #2575fc;
+}
+
+.job-card h2 {
+    margin: 0 0 10px;
+    color: #6a11cb;
+}
+
+.job-card p {
+    margin: 5px 0;
+    line-height: 1.5;
+}
+
+button, .save-btn, .search-btn {
+    padding: 10px 16px;
+    background: linear-gradient(90deg, #6a11cb, #2575fc);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 14px;
+    transition: all 0.3s ease;
+}
+
+button:hover, .save-btn:hover, .search-btn:hover {
+    background: linear-gradient(90deg, #2575fc, #6a11cb);
+    transform: scale(1.05);
+}
+
+form label {
+    font-weight: bold;
+    margin-top: 10px;
+    display: block;
+}
+
+input[type="text"] {
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0 16px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    outline: none;
+    transition: border 0.3s ease;
+}
+
+input[type="text"]:focus {
+    border-color: #2575fc;
+    box-shadow: 0 0 5px rgba(37, 117, 252, 0.5);
+}
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Personalized Job Recommendations</h1>
+        <nav>
+            <a href="{% url 'recommended' %}">Recommended</a>
+            <a href="{% url 'personalized_jobs' %}">Personalized</a>
+            <a href="{% url 'saved_jobs' %}">Saved Jobs</a>
+        </nav>
+    </header>
+
+    <div class="container">
+        <div class="form-section">
+            <form method="get" action="{% url 'personalized_jobs' %}">
+                <label for="skills">Enter your skills (comma separated):</label>
+                <input type="text" id="skills" name="skills" placeholder="e.g. Python, Django">
+
+                <label for="location">Preferred Location:</label>
+                <input type="text" id="location" name="location" placeholder="e.g. Hyderabad">
+
+                <button type="submit" class="search-btn">🔍 Search Jobs</button>
+            </form>
+        </div>
+
+        {% if jobs %}
+            {% for job in jobs %}
+                <div class="job-card">
+                    <h2>{{ job.title }}</h2>
+                    <p><strong>Skills:</strong> {{ job.skills }}</p>
+                    <p><strong>Location:</strong> {{ job.location }}</p>
+                    <p><strong>Salary:</strong> ₹{{ job.salary }}</p>
+
+                    <form method="POST" action="{% url 'save_job' job.id %}" onsubmit="return showAlert()">
+                        {% csrf_token %}
+                        <button type="submit" class="save-btn">Save Job</button>
+                    </form>
+                </div>
+            {% endfor %}
+        {% elif request.GET %}
+            <p>No matching jobs found.</p>
+        {% endif %}
+    </div>
+
+    <script>
+        function showAlert() {
+            alert("✅ Job saved successfully!");
+            return true;
+        }
+    </script>
+</body>
+</html>
